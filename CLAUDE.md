@@ -10,6 +10,7 @@
 | `content-hub/` | 소재 수집·선별 → 플랫폼별 **글** 작성·검사 → 메타 공식 API 예약 발행 → 성과·재활용, MCP. (카드 이미지·쇼츠 영상 제작은 PC 의 기존 스킬 담당) | content-hub |
 | `threads-watch/` | 자기계발·사업 레퍼런스 스레드 감시 → 실행 과제 | threads-watch |
 | `.claude/skills/` | `/campaign-plan` `/draft-content` `/brand-review` `/performance-report` `/competitive-brief` | |
+| 카드뉴스 (claude.ai "로빈의밥상 디자인 시스템" + "로빈의밥상 카드뉴스" 캔버스) | 요청서 4가지(주제·대상과 채널·분량과 비율·분위기와 레퍼런스) → 디자인 시스템 → 클로드 디자인 캔버스 | cardnews |
 | 운영센터 (claude.ai 아티팩트 "로빈의밥상 운영센터") | 공구·할 일·콘텐츠·라이브·네이버 임시저장·업체·상품·문의·주문정산·회고를 한 화면에서 관리. 데이터는 아티팩트 저장소의 `items` 컬렉션 | |
 
 ## 규칙
