@@ -8,6 +8,7 @@
 |---|---|---|
 | `gongu-lab/` | 공구: 레퍼런스 인스타 분석, 공구 일정 → 날짜별 제작, 지침 검사(`lint_content.py`), 유튜브 조사(`yt_research.py`) | gongu-lab |
 | `content-hub/` | 소재 수집·선별 → 플랫폼별 **글** 작성·검사 → 메타 공식 API 예약 발행 → 성과·재활용, MCP. (카드 이미지·쇼츠 영상 제작은 PC 의 기존 스킬 담당) | content-hub |
+| `content-hub/kakao_intake.py` | 담당자와 나눈 카카오톡 **내보내기 파일**을 읽어 일정·가격·수량·정산·할 일을 뽑는다 → 운영센터에 넣거나 제안. 실시간 읽기는 안 됨 | kakao-intake |
 | `threads-watch/` | 자기계발·사업 레퍼런스 스레드 감시 → 실행 과제 | threads-watch |
 | `.claude/skills/` | `/campaign-plan` `/draft-content` `/brand-review` `/performance-report` `/competitive-brief` | |
 | 카드뉴스 (claude.ai "로빈의밥상 디자인 시스템" + "로빈의밥상 카드뉴스" 캔버스) | 요청서 4가지(주제·대상과 채널·분량과 비율·분위기와 레퍼런스) → 디자인 시스템 → 클로드 디자인 캔버스 | cardnews |
