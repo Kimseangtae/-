@@ -167,6 +167,17 @@ class Store:
         else: rows[idx] = row
         self.save(kind, rows)
 
+    def references(self, kind, rid):
+        """이 ID를 다른 기록이 적어 둔 곳. 삭제 전에 알려 주기 위한 것."""
+        pat = re.compile(r'(?<![A-Za-z0-9])' + re.escape(rid) + r'(?![A-Za-z0-9])')
+        return [(k, r['id']) for k, rows in self.all().items() for r in rows
+                if (k, r['id']) != (kind, rid) and any(pat.search(v) for f, v in r.items() if f != 'id')]
+
+    def delete(self, kind, rid):
+        rows = self.read(kind)
+        if not any(r['id'] == rid for r in rows): raise UserError(f'{kind} 기록 {rid}을(를) 찾을 수 없습니다.', '목록에서 다시 고른 뒤 삭제하세요.')
+        self.save(kind, [r for r in rows if r['id'] != rid])  # save 가 삭제 전 CSV 를 backups 에 남긴다
+
     def import_new(self, kind, path):
         new = self.read_file(path, kind); old = self.read(kind)
         overlap = {r['id'] for r in old} & {r['id'] for r in new}

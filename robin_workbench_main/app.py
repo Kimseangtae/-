@@ -105,7 +105,7 @@ class App:
         ttk.Label(bar, text='자료 종류').pack(side='left')
         kinds = ttk.Combobox(bar, textvariable=self.kind, values=list(FIELDS), state='readonly', width=11, font=BOLD)
         kinds.pack(side='left', padx=4); kinds.bind('<<ComboboxSelected>>', lambda e: self.reload())
-        for title, fn in [('새 기록', self.new), ('저장', self.save), ('CSV 가져오기', self.import_csv), ('CSV 내보내기', self.export_csv),
+        for title, fn in [('새 기록', self.new), ('저장', self.save), ('삭제', self.delete), ('CSV 가져오기', self.import_csv), ('CSV 내보내기', self.export_csv),
                           ('빈 양식 폴더', lambda: self.open_path(self.folder / 'templates')), ('작성 안내', lambda: self.open_path(self.folder / '입력안내.md'))]:
             ttk.Button(bar, text=title, command=fn).pack(side='left', padx=2)
         pan = ttk.Panedwindow(self.t_input, orient='horizontal'); pan.pack(fill='both', expand=True)
@@ -195,6 +195,17 @@ class App:
             self.store().upsert(self.kind.get(), row); rid = row['id']
             self.refresh_all(); self.open_record(self.kind.get(), rid); self.notify(f'{rid} 저장했습니다. 이전 입력은 backups 폴더에 보관했습니다.')
         except Exception as e: self.fail('저장하지 못했습니다', e)
+
+    def delete(self):
+        if not self.loaded_id: self.notify('삭제할 기록을 왼쪽 목록에서 먼저 고르세요.'); return
+        kind, rid = self.kind.get(), self.loaded_id
+        try:
+            refs = self.store().references(kind, rid)
+            warn = ('\n\n다른 기록이 이 ID를 적어 두었습니다: ' + ', '.join(f'{k} {i}' for k, i in refs[:8]) + (' …' if len(refs) > 8 else '')
+                    + '\n삭제해도 그 기록은 지워지지 않지만 연결이 끊깁니다.') if refs else ''
+            if not self.ask('삭제 확인', f'{kind} {rid} 기록을 삭제할까요?{warn}\n\n삭제 전 상태는 backups 폴더에 보관됩니다.'): return
+            self.store().delete(kind, rid); self.refresh_all(); self.reload(); self.notify(f'{rid} 삭제했습니다. 이전 입력은 backups 폴더에 보관했습니다.')
+        except Exception as e: self.fail('삭제하지 못했습니다', e)
 
     def import_csv(self, path=None):
         path = path or filedialog.askopenfilename(title=f'{self.kind.get()} CSV 고르기', filetypes=[('CSV', '*.csv')])
