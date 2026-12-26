@@ -52,6 +52,18 @@ chrome.runtime.onMessage.addListener((msg) => {
 });
 
 // ---------- 분석 ----------
+const TARGET_RE = /^https:\/\/(www\.|m\.)?(instagram\.com|threads\.(net|com)|youtube\.com)\//;
+
+// 분석할 탭 찾기. 크롬 사이드 패널, 웨일 사이드바, 별도 창 어디서 열려도
+// '일반 창에서 보고 있는 지원 사이트 탭' 중 가장 최근에 본 탭을 고른다.
+async function findTargetTab() {
+  const focused = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (focused[0] && TARGET_RE.test(focused[0].url || "")) return focused[0];
+  const actives = (await chrome.tabs.query({ active: true, windowType: "normal" }))
+    .filter((t) => TARGET_RE.test(t.url || ""))
+    .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  return actives[0] || null;
+}
 $("#btn-analyze").addEventListener("click", startAnalysis);
 
 async function startAnalysis() {
@@ -62,8 +74,8 @@ async function startAnalysis() {
   clearError();
   const { apiKey } = await getSettings();
   if (!apiKey) { running = false; showTab("settings"); return; }
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab || !/^https:\/\/(www\.|m\.)?(instagram\.com|threads\.(net|com)|youtube\.com)\//.test(tab.url || "")) {
+  const tab = await findTargetTab();
+  if (!tab) {
     running = false;
     showError("인스타그램 · 쓰레드 · 유튜브 쇼츠 화면에서 눌러 주세요.\n(인스타·쓰레드는 로그인된 상태여야 영상이 보여요)");
     return;
